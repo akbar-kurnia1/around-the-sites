@@ -1,28 +1,24 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
 import { INITIAL_SITES, CATEGORIES } from '../data';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 export function useSites(showToast, loggedIn, userVotes, setUserVotes) {
-  const [sites, setSites] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [dbError, setDbError] = useState("");
+  const queryClient = useQueryClient();
   
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("Top");
   const [showAI, setShowAI] = useState(false);
   
-  // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const itemsPerPage = 48;
 
-  // Reset to page 1 if filters change
   useEffect(() => {
     setCurrentPage(1);
   }, [activeCategory, searchQuery, sortBy, showAI]);
 
-  const handleFallback = () => {
+  const fallbackData = () => {
     let filtered = INITIAL_SITES.filter(s => {
       if (s.category === "AI" && !showAI) return false;
       const matchCat = activeCategory === "All" || s.category === activeCategory;
@@ -42,15 +38,13 @@ export function useSites(showToast, loggedIn, userVotes, setUserVotes) {
       return 0;
     });
 
-    setTotalPages(Math.ceil(sorted.length / itemsPerPage) || 1);
-    
+    const calculatedTotalPages = Math.ceil(sorted.length / itemsPerPage) || 1;
     const paginated = sorted.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
-    setSites(paginated);
+    
+    return { sites: paginated, totalPages: calculatedTotalPages };
   };
 
-  const fetchSites = async () => {
-    setLoading(true);
-    
+  const fetchSitesFn = async () => {
     let query = supabase.from('sites').select('*', { count: 'exact' });
 
     if (activeCategory !== "All") {
@@ -80,27 +74,35 @@ export function useSites(showToast, loggedIn, userVotes, setUserVotes) {
     const { data, error, count } = await query;
 
     if (error) {
-      setDbError(`Error fetching data: ${error.message}`);
-      handleFallback();
-    } else if (data && data.length === 0 && currentPage === 1 && !searchQuery && activeCategory === "All") {
-      setDbError("Database is empty. Please check your Supabase SQL Editor and ensure you ran the INSERT query.");
-      handleFallback();
-    } else if (data) {
-      setDbError("");
-      setSites(data);
-      if (count !== null) {
-        setTotalPages(Math.ceil(count / itemsPerPage));
-      } else {
-        // Fallback if count is null
-        setTotalPages(data.length === itemsPerPage ? currentPage + 1 : currentPage);
-      }
+      throw new Error(error.message);
+    } 
+    
+    if (data && data.length === 0 && currentPage === 1 && !searchQuery && activeCategory === "All") {
+      throw new Error("Database is empty. Please check your Supabase SQL Editor and ensure you ran the INSERT query.");
     }
-    setLoading(false);
+    
+    let fetchedTotalPages = 1;
+    if (count !== null) {
+      fetchedTotalPages = Math.ceil(count / itemsPerPage);
+    } else {
+      fetchedTotalPages = data.length === itemsPerPage ? currentPage + 1 : currentPage;
+    }
+    
+    return { sites: data, totalPages: fetchedTotalPages };
   };
 
-  useEffect(() => {
-    fetchSites();
-  }, [currentPage, activeCategory, searchQuery, sortBy, showAI]);
+  const queryKey = ['sites', activeCategory, searchQuery, sortBy, showAI, currentPage];
+
+  const { data, isLoading: loading, error, refetch: fetchSites } = useQuery({
+    queryKey,
+    queryFn: fetchSitesFn,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+
+  const dbError = error ? `Error fetching data: ${error.message}` : "";
+  const sites = error ? fallbackData().sites : (data?.sites || []);
+  const totalPages = error ? fallbackData().totalPages : (data?.totalPages || 1);
 
   const handleVote = async (e, id, delta, currentScore) => {
     e.preventDefault();
@@ -131,7 +133,16 @@ export function useSites(showToast, loggedIn, userVotes, setUserVotes) {
 
     const newScore = currentScore + scoreChange;
 
-    setSites(prev => prev.map(s => s.id === id ? { ...s, score: newScore } : s));
+    if (!error && data) {
+      queryClient.setQueryData(queryKey, (oldData) => {
+        if (!oldData) return oldData;
+        return {
+          ...oldData,
+          sites: oldData.sites.map(s => s.id === id ? { ...s, score: newScore } : s)
+        };
+      });
+    }
+
     setUserVotes(prev => ({ ...prev, [id]: newVoteValue }));
 
     if (newVoteValue === 0) {
@@ -165,7 +176,7 @@ export function useSites(showToast, loggedIn, userVotes, setUserVotes) {
     showAI, setShowAI,
     currentPage, setCurrentPage,
     totalPages,
-    sites, // returns paginated and sorted sites directly
+    sites,
     visibleCategories,
     handleVote,
     fetchSites
