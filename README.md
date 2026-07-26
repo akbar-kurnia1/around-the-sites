@@ -9,11 +9,12 @@ AroundTheSites is a curated directory platform for discovering unique, interesti
 - **User Authentication**: Secure sign up and log in system.
 - **Voting System**: Upvote your favorite websites to help them reach the top of the collection.
 - **Submit Sites**: Found a cool website? Registered users can submit new sites to share with the community.
-- **Modern UI**: Designed with a sleek, premium, and responsive interface featuring a neo-brutalist aesthetic.
+- **Modern UI**: Designed with a sleek, premium, clean, and responsive interface.
 
 ## Tech Stack
 
 - **Frontend**: React, Vite, React Router
+- **State Management / Data Fetching**: TanStack Query (React Query)
 - **Backend & Database**: Supabase (Authentication & PostgreSQL)
 - **Styling**: Vanilla CSS / Tailwind CSS 
 
