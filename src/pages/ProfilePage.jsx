@@ -25,7 +25,6 @@ export default function ProfilePage({ auth, toast, showToast }) {
   const [showSubmitSite, setShowSubmitSite] = useState(false);
   const [visible, setVisible] = useState(false);
 
-  // Password Confirmation State
   const [showPasswordPrompt, setShowPasswordPrompt] = useState(false);
   const [password, setPassword] = useState('');
 
@@ -199,11 +198,10 @@ export default function ProfilePage({ auth, toast, showToast }) {
       {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
       {showSubmitSite && <SubmitSiteModal onClose={() => setShowSubmitSite(false)} onSubmit={() => {}} />}
 
-      {/* Password Prompt Modal */}
       {showPasswordPrompt && (
         <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-          <div className="bg-primary border-4 border-accent p-8 rounded-2xl w-full max-w-md shadow-[8px_8px_0px_0px_rgba(255,200,87,1)]">
-            <h3 className="text-2xl font-black text-accent mb-4 uppercase tracking-wider">Confirm Identity</h3>
+          <div className="bg-primary border border-accent/20 p-8 rounded-2xl w-full max-w-md shadow-2xl">
+            <h3 className="text-2xl font-bold text-accent mb-4">Confirm Identity</h3>
             <p className="text-accent mb-6 font-medium opacity-90">
               You are changing your username from <strong className="bg-accent text-primary px-1">{originalUsername || 'None'}</strong> to <strong className="bg-accent text-primary px-1">{profile.username}</strong>. Please enter your password to confirm.
             </p>
@@ -227,7 +225,7 @@ export default function ProfilePage({ auth, toast, showToast }) {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="bg-accent text-primary font-black uppercase tracking-wider py-2 px-6 rounded-lg hover:translate-y-1 shadow-[4px_4px_0px_0px_rgba(255,255,255,0.2)] transition-all disabled:opacity-50"
+                  className="bg-accent text-primary font-bold py-2 px-6 rounded-lg hover:bg-accent/90 transition-colors disabled:opacity-50"
                 >
                   {saving ? 'Verifying...' : 'Confirm'}
                 </button>
@@ -248,26 +246,25 @@ export default function ProfilePage({ auth, toast, showToast }) {
       />
 
       <main className={`pt-32 px-6 md:px-12 max-w-4xl mx-auto transition-all duration-1000 transform ${visible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}`}>
-        <div className="bg-accent/10 border-2 border-accent rounded-2xl p-8 shadow-[8px_8px_0px_0px_rgba(255,200,87,1)] relative overflow-hidden">
+        <div className="bg-primary border border-accent/20 rounded-2xl p-8 shadow-xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-accent opacity-10 rounded-bl-full pointer-events-none"></div>
           
-          <h2 className="text-3xl font-black text-accent mb-8 uppercase tracking-widest border-b-4 border-accent pb-4 inline-block">My Profile</h2>
+          <h2 className="text-3xl font-bold text-accent mb-8 border-b-2 border-accent/20 pb-4 inline-block">My Profile</h2>
 
           {loading ? (
             <div className="text-accent animate-pulse font-bold">Loading your data...</div>
           ) : (
             <form onSubmit={handleSave} className="flex flex-col md:flex-row gap-10">
               <div className="flex flex-col items-center gap-4 w-full md:w-1/3">
-                <div className="relative group w-48 h-48 rounded-full border-4 border-accent overflow-hidden bg-primary flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(255,200,87,1)] cursor-pointer">
+                <div className="relative group w-48 h-48 rounded-full border-2 border-accent/20 overflow-hidden bg-primary flex items-center justify-center shadow-md cursor-pointer">
                   {profile.avatar_url ? (
                     <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-accent/50 font-bold uppercase tracking-wider text-sm text-center px-4">Upload<br/>Avatar</span>
+                    <span className="text-accent/50 font-medium text-sm text-center px-4">Upload<br/>Avatar</span>
                   )}
                   
-                  {/* Upload Overlay */}
                   <label className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
-                    <span className="text-accent font-bold uppercase tracking-widest text-sm">Upload</span>
+                    <span className="text-primary font-medium text-sm">Upload</span>
                     <input 
                       type="file" 
                       accept="image/*" 
@@ -281,54 +278,54 @@ export default function ProfilePage({ auth, toast, showToast }) {
 
               <div className="flex flex-col gap-5 w-full md:w-2/3">
                 <div>
-                  <label className="block text-accent font-bold text-sm mb-1 uppercase tracking-wide">Username</label>
+                  <label className="block text-accent/90 font-semibold text-sm mb-2">Username</label>
                   <input
                     type="text"
                     name="username"
                     value={profile.username}
                     onChange={(e) => {
-                      // Prevent spaces in username
+
                       const val = e.target.value.replace(/\s+/g, '');
                       setProfile(prev => ({ ...prev, username: val }));
                     }}
                     placeholder="e.g. johndoe (No spaces allowed)"
-                    className="w-full bg-primary border-2 border-accent rounded-lg p-3 text-accent focus:outline-none focus:ring-2 focus:ring-accent transition-shadow"
+                    className="w-full bg-primary border border-accent/20 rounded-xl p-3 text-accent focus:outline-none focus:ring-2 focus:ring-accent/50 transition-shadow"
                   />
                   {profile.username !== originalUsername && (
                     <p className="text-[10px] text-accent mt-1 opacity-70 uppercase tracking-wider">* Password verification required to save</p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-accent font-bold text-sm mb-1 uppercase tracking-wide">Job / Occupation</label>
+                  <label className="block text-accent/90 font-semibold text-sm mb-2">Job / Occupation</label>
                   <input
                     type="text"
                     name="job"
                     value={profile.job}
                     onChange={handleChange}
                     placeholder="e.g. Web Developer, Student..."
-                    className="w-full bg-primary border-2 border-accent rounded-lg p-3 text-accent focus:outline-none focus:ring-2 focus:ring-accent transition-shadow"
+                    className="w-full bg-primary border border-accent/20 rounded-xl p-3 text-accent focus:outline-none focus:ring-2 focus:ring-accent/50 transition-shadow"
                   />
                 </div>
                 <div>
-                  <label className="block text-accent font-bold text-sm mb-1 uppercase tracking-wide">Bio</label>
+                  <label className="block text-accent/90 font-semibold text-sm mb-2">Bio</label>
                   <textarea
                     name="bio"
                     value={profile.bio}
                     onChange={handleChange}
                     placeholder="Tell us a little bit about yourself..."
                     rows="3"
-                    className="w-full bg-primary border-2 border-accent rounded-lg p-3 text-accent focus:outline-none focus:ring-2 focus:ring-accent transition-shadow resize-none"
+                    className="w-full bg-primary border border-accent/20 rounded-xl p-3 text-accent focus:outline-none focus:ring-2 focus:ring-accent/50 transition-shadow resize-none"
                   ></textarea>
                 </div>
                 <div>
-                  <label className="block text-accent font-bold text-sm mb-1 uppercase tracking-wide">Things You Like</label>
+                  <label className="block text-accent/90 font-semibold text-sm mb-2">Things You Like</label>
                   <input
                     type="text"
                     name="likes"
                     value={profile.likes}
                     onChange={handleChange}
                     placeholder="e.g. Design, Reading, Space, Cats"
-                    className="w-full bg-primary border-2 border-accent rounded-lg p-3 text-accent focus:outline-none focus:ring-2 focus:ring-accent transition-shadow"
+                    className="w-full bg-primary border border-accent/20 rounded-xl p-3 text-accent focus:outline-none focus:ring-2 focus:ring-accent/50 transition-shadow"
                   />
                 </div>
 
@@ -336,7 +333,7 @@ export default function ProfilePage({ auth, toast, showToast }) {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="bg-accent text-primary font-black uppercase tracking-wider py-3 px-8 rounded-lg shadow-[4px_4px_0px_0px_rgba(255,255,255,0.2)] hover:translate-y-1 hover:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.2)] transition-all disabled:opacity-50"
+                    className="bg-accent text-primary font-bold text-base py-3 px-8 rounded-xl hover:bg-accent/90 transition-colors disabled:opacity-50"
                   >
                     {saving ? 'Saving...' : 'Save Profile'}
                   </button>
