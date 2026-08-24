@@ -61,7 +61,8 @@ export const INITIAL_SITES = [
   { id: 60, title: "Gartic Phone", description: "The classic Telephone Game mixed with drawing. Hilarity guaranteed.", url: "https://garticphone.com", cover_url: "https://tse1.mm.bing.net/th?q=gartic+phone+game", category: "Games", score: 0, tags: ["Cool", "Web"] },
   { id: 61, title: "Skribbl.io", description: "Free multiplayer drawing and guessing game.", url: "https://skribbl.io", cover_url: "https://tse1.mm.bing.net/th?q=skribbl.io+game", category: "Games", score: 0, tags: ["Cool", "Web"] },
   { id: 62, title: "Slither.io", description: "The smash-hit multiplayer snake game. Eat glowing orbs and grow longer!", url: "https://slither.io", cover_url: "https://tse1.mm.bing.net/th?q=slither.io+game", category: "Games", score: 0, tags: ["Cool", "Web"] },
-  { id: 63, title: "2048", description: "The classic addictive sliding block puzzle game.", url: "https://play2048.co", cover_url: "https://tse1.mm.bing.net/th?q=2048+puzzle+game", category: "Games", score: 0, tags: ["Cool", "Web"] }
+  { id: 63, title: "2048", description: "The classic addictive sliding block puzzle game.", url: "https://play2048.co", cover_url: "https://tse1.mm.bing.net/th?q=2048+puzzle+game", category: "Games", score: 0, tags: ["Cool", "Web"] },
+  { id: 64, title: "Random Animal Picker", description: "Explore a real animal with a photo, concise facts, source links, and related species.", url: "https://randomanimalpicker.com/", cover_url: "https://randomanimalpicker.com/favicon.ico", category: "Nature", score: 0, tags: ["Education", "Nature", "Web"] }
 ];
 
 
